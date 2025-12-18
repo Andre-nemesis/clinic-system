@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  api:
+    build: ./docker/backend
+    container_name: api-clinica
+    volumes:
+      - ./backend/api-clinica:/var/www
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+
+  web:
+    build: ./docker/frontend
+    container_name: web-clinica
+    volumes:
+      - ./frontend/web-clinica:/app
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+  db:
+    image: mysql:8
+    container_name: db-clinica
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: clinica
+    ports:
+      - "3306:3306"

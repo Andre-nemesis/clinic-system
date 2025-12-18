@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  api:
+    build: ./docker/backend
+    container_name: api-clinica
+    volumes:
+      - ./backend:/var/www
+    depends_on:
+      - db
+
+  nginx:
+    build: ./docker/nginx
+    container_name: nginx-clinica
+    ports:
+      - "8000:80"
+    volumes:
+      - ./backend:/var/www
+    depends_on:
+      - api
+
+  web:
+    build: ./docker/frontend
+    container_name: web-clinica
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+
+  db:
+    image: mysql:8
+    container_name: db-clinica
+    volumes:
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: clinica
+    ports:
+      - "3306:3306"
