@@ -1,0 +1,22 @@
+FROM php:8.2-fpm-alpine
+
+RUN apk add --no-cache \
+    git curl zip unzip oniguruma-dev \
+    libxml2-dev supervisor
+
+RUN docker-php-ext-install pdo_mysql mbstring bcmath
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www
+
+COPY backend/composer.json backend/composer.lock ./
+RUN composer install --no-dev --optimize-autoloader
+
+COPY backend .
+
+RUN php artisan config:clear \
+ && php artisan route:clear \
+ && php artisan view:clear
+
+CMD ["php-fpm"]

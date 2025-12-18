@@ -1,25 +1,40 @@
-version: "3.9"
-
 services:
   api:
-    build: ./docker/backend
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
     container_name: api-clinica
     volumes:
-      - ./backend/api-clinica:/var/www
+      - ./backend:/var/www
+    env_file:
+      - ./backend/.env
     depends_on:
       - db
     ports:
-      - "8000:8000"
+      - "9000:9000"
+
+  nginx:
+    build: docker/nginx
+    container_name: nginx-clinica
+    volumes:
+      - ./backend:/var/www
+    ports:
+      - "8000:80"
+    depends_on:
+      - api
 
   web:
-    build: ./docker/frontend
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
     container_name: web-clinica
     volumes:
       - ./frontend/web-clinica:/app
+      - /app/node_modules
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
     ports:
       - "3000:3000"
-    depends_on:
-      - api
 
   db:
     image: mysql:8
@@ -29,3 +44,8 @@ services:
       MYSQL_DATABASE: clinica
     ports:
       - "3306:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+
+volumes:
+  dbdata:

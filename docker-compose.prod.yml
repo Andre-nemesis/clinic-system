@@ -1,0 +1,12 @@
+services:
+  api:
+    image: seuuser/clinica-api:latest
+    env_file:
+      - .env.prod
+    depends_on:
+      - db
+
+  web:
+    image: seuuser/clinica-web:latest
+    environment:
+      NEXT_PUBLIC_API_URL: https://api.suaclinca.com

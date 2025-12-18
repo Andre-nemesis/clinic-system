@@ -1,0 +1,42 @@
+name: Build & Push Docker Images
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Backend
+      - name: Build API Image
+        run: |
+          docker build \
+            -f docker/backend/Dockerfile.prod \
+            -t ${{ secrets.DOCKERHUB_USERNAME }}/clinica-api:latest \
+            .
+
+      - name: Push API Image
+        run: |
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/clinica-api:latest
+
+      # Frontend
+      - name: Build Web Image
+        run: |
+          docker build \
+            -f docker/frontend/Dockerfile.prod \
+            -t ${{ secrets.DOCKERHUB_USERNAME }}/clinica-web:latest \
+            .
+
+      - name: Push Web Image
+        run: |
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/clinica-web:latest
